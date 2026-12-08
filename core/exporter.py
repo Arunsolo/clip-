@@ -56,7 +56,7 @@ def render_clip_mp4(
         preset_id=caption_preset,
         res_w=out_w,
         res_h=out_h,
-        position=caption_position,
+        # position=caption_position,
         font_scale=font_scale,
     )
 
