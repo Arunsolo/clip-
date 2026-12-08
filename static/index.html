@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipForge AI — Viral Video Clipping Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand" id="brandHomeBtn" title="New Project">
+        <div class="brand-logo">⚡</div>
+        <div>
+          <div class="brand-name">ClipForge <span class="badge-ai">AI</span></div>
+          <div class="brand-sub">Viral Clip Studio</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="newProjectBtn">+ New Clipping Job</button>
+
+      <div class="sidebar-section-label">Your Projects</div>
+      <div class="project-list" id="projectList"></div>
+
+      <div class="sidebar-footer">
+        <div class="ai-status-pill" id="aiStatusPill">
+          <span class="dot dot-green"></span>
+          <span id="aiStatusText">Local Multimodal AI</span>
+        </div>
+        <button class="btn btn-ghost btn-full" id="openSettingsBtn">⚙ AI & Model Settings</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- View 1: Ingestion Hero -->
+      <section class="view active" id="ingestView">
+        <div class="hero-card">
+          <div class="hero-pill">✨ Word-Level Whisper + Multimodal Virality AI + Smart Face Reframe</div>
+          <h1 class="hero-title">Turn long videos into <span class="gradient-text">viral shorts</span> in 1 click.</h1>
+          <p class="hero-subtitle">
+            Drop a podcast, interview, or tutorial — ClipForge transcribes every word, scores viral hooks, tracks speakers into 9:16, and burns animated captions.
+          </p>
+
+          <div class="ingest-tabs">
+            <button class="tab-btn active" data-tab="upload">📁 Upload Video</button>
+            <button class="tab-btn" data-tab="url">🔗 YouTube / Video URL</button>
+            <button class="tab-btn" data-tab="demo">🎬 1-Click AI Demo</button>
+          </div>
+
+          <!-- Upload Tab -->
+          <div class="tab-panel active" id="tab-upload">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept="video/*" hidden />
+              <div class="dropzone-icon">🎞️</div>
+              <div class="dropzone-title" id="dropzoneTitle">Drag & drop a video file here, or click to browse</div>
+              <div class="dropzone-hint">Supports MP4, MOV, MKV, WebM, AVI</div>
+            </div>
+          </div>
+
+          <!-- URL Tab -->
+          <div class="tab-panel" id="tab-url">
+            <div class="url-input-row">
+              <input type="url" id="videoUrlInput" class="input" placeholder="Paste YouTube, Vimeo, or direct MP4 URL..." />
+              <button class="btn btn-primary" id="startUrlBtn">Get Clips ⚡</button>
+            </div>
+            <div class="hint-text">Powered by local yt-dlp downloader — supports YouTube & most public video links.</div>
+          </div>
+
+          <!-- Demo Tab -->
+          <div class="tab-panel" id="tab-demo">
+            <div class="demo-box">
+              <div>
+                <strong>Instant AI Demo Video</strong>
+                <p class="hint-text">Synthesizes a 45-second spoken creator playbook with animated visuals and runs the full transcription, virality scoring, reframe, and caption pipeline.</p>
+              </div>
+              <button class="btn btn-primary" id="startDemoBtn">Generate & Clip Demo ⚡</button>
+            </div>
+          </div>
+
+          <!-- AI Options -->
+          <div class="options-grid">
+            <div class="field">
+              <label>Clip Length</label>
+              <select id="optDuration" class="select">
+                <option value="12-30">Short & Punchy (12–30s)</option>
+                <option value="15-55" selected>Balanced Shorts (15–55s)</option>
+                <option value="30-60">Deep Story (30–60s)</option>
+                <option value="45-90">Long Reel (45–90s)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Max Clips</label>
+              <select id="optMaxClips" class="select">
+                <option value="3">Top 3 Clips</option>
+                <option value="6" selected>Top 6 Clips</option>
+                <option value="9">Top 9 Clips</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Whisper Speech Model</label>
+              <select id="optWhisper" class="select">
+                <option value="tiny">Tiny (Fastest)</option>
+                <option value="base" selected>Base (Balanced)</option>
+                <option value="small">Small (Highest Accuracy)</option>
+              </select>
+            </div>
+            <div class="field field-wide">
+              <label>AI Focus Prompt <span class="muted">(optional — tell the AI what moments to look for)</span></label>
+              <input type="text" id="optPrompt" class="input" placeholder="e.g. Find contrarian hooks, actionable frameworks, or funny moments..." />
+            </div>
+          </div>
+
+          <div class="upload-action-row" id="uploadActionRow" style="display:none;">
+            <button class="btn btn-primary btn-lg" id="startUploadBtn">Analyze & Generate Clips ⚡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Processing Pipeline -->
+      <section class="view" id="processingView">
+        <div class="processing-card">
+          <div class="spinner-ring"></div>
+          <h2 id="procTitle">Processing Video...</h2>
+          <p class="proc-stage" id="procStage">Initializing AI pipeline...</p>
+          <div class="progress-track">
+            <div class="progress-fill" id="procBar" style="width: 5%"></div>
+          </div>
+          <div class="proc-pct" id="procPct">5%</div>
+          <div class="pipeline-steps">
+            <div class="p-step" id="ps-1">1. Media Ingest</div>
+            <div class="p-step" id="ps-2">2. Whisper Transcript</div>
+            <div class="p-step" id="ps-3">3. Virality AI Scoring</div>
+            <div class="p-step" id="ps-4">4. Smart Reframe Track</div>
+          </div>
+          <div class="error-banner" id="procError" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- View 3: Studio Editor -->
+      <section class="view" id="studioView">
+        <!-- Studio Top Bar -->
+        <header class="studio-header">
+          <div class="studio-title-wrap">
+            <h2 id="studioProjectTitle">Project Title</h2>
+            <div class="studio-meta" id="studioProjectMeta"></div>
+          </div>
+          <div class="studio-reanalyze">
+            <input type="text" id="reanalyzePrompt" class="input input-sm" placeholder="Refocus AI (e.g. 'pricing tips', 'hooks')..." />
+            <button class="btn btn-secondary btn-sm" id="reanalyzeBtn">✨ Re-score Clips</button>
+            <a class="btn btn-ghost btn-sm" id="downloadFullSrtBtn" href="#">⬇ Full SRT</a>
+          </div>
+        </header>
+
+        <div class="warning-banner" id="studioWarning" style="display:none;"></div>
+
+        <div class="studio-grid">
+          <!-- Column 1: Viral Clips List -->
+          <div class="panel clips-panel">
+            <div class="panel-header">
+              <span>AI Viral Clips (<span id="clipCountBadge">0</span>)</span>
+              <button class="btn btn-xs btn-ghost" id="newCustomClipBtn">+ Custom Clip</button>
+            </div>
+            <div class="clips-scroll" id="clipsList"></div>
+          </div>
+
+          <!-- Column 2: Interactive Preview & Export -->
+          <div class="panel preview-panel">
+            <div class="preview-toolbar">
+              <div class="toolbar-group">
+                <label>Reframe</label>
+                <select id="aspectSelect" class="select select-sm">
+                  <option value="9:16_track">9:16 AI Track</option>
+                  <option value="9:16_center">9:16 Center</option>
+                  <option value="9:16_blur">9:16 Blur BG</option>
+                  <option value="1:1_track">1:1 Square</option>
+                  <option value="16:9">16:9 Original</option>
+                </select>
+              </div>
+              <div class="toolbar-group">
+                <label>Captions</label>
+                <select id="captionPresetSelect" class="select select-sm">
+                  <option value="opus_pop">Opus Pop</option>
+                  <option value="hormozi_gold">Hormozi Gold</option>
+                  <option value="clean_minimal">Clean Pill</option>
+                  <option value="karaoke_neon">Neon Pulse</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="toolbar-group">
+                <label>Position</label>
+                <select id="captionPosSelect" class="select select-sm">
+                  <option value="lower">Lower</option>
+                  <option value="center">Center</option>
+                  <option value="top">Top</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Video Stage -->
+            <div class="stage-container">
+              <div class="video-frame aspect-9-16" id="videoStageFrame">
+                <video id="bgBlurVideo" class="bg-blur-video" muted playsinline></video>
+                <video id="mainVideo" class="main-video" playsinline></video>
+                <div class="caption-overlay pos-lower style-opus_pop" id="captionOverlay"></div>
+                <div class="stage-play-pill" id="stagePlayOverlay">▶</div>
+              </div>
+            </div>
+
+            <!-- Playback & Trim Controls -->
+            <div class="controls-box">
+              <div class="playback-row">
+                <button class="btn btn-icon" id="playPauseBtn" title="Play / Pause Clip">▶</button>
+                <span class="timecode" id="clipTimecode">00:00 / 00:00</span>
+                <div class="scrubber-wrap" id="scrubberWrap">
+                  <canvas id="energyCanvas" height="28"></canvas>
+                  <input type="range" id="clipScrubber" min="0" max="100" step="0.05" value="0" />
+                </div>
+                <button class="btn btn-xs btn-ghost" id="loopToggleBtn" title="Loop Clip">🔁 Loop: On</button>
+              </div>
+
+              <div class="trim-row">
+                <div class="trim-field">
+                  <span>Start</span>
+                  <button class="btn btn-xs btn-ghost" data-nudge="start:-0.5">-0.5s</button>
+                  <input type="number" id="trimStartInput" class="input input-xs" step="0.1" min="0" />
+                  <button class="btn btn-xs btn-ghost" data-nudge="start:0.5">+0.5s</button>
+                </div>
+                <div class="trim-field">
+                  <span>End</span>
+                  <button class="btn btn-xs btn-ghost" data-nudge="end:-0.5">-0.5s</button>
+                  <input type="number" id="trimEndInput" class="input input-xs" step="0.1" min="0" />
+                  <button class="btn btn-xs btn-ghost" data-nudge="end:0.5">+0.5s</button>
+                </div>
+                <button class="btn btn-secondary btn-xs" id="saveTrimBtn">Apply Trim</button>
+              </div>
+
+              <div class="export-row">
+                <button class="btn btn-primary" id="exportClipBtn">🎬 Export MP4 Clip</button>
+                <a class="btn btn-success" id="downloadExportBtn" style="display:none;" download>⬇ Download MP4</a>
+                <a class="btn btn-ghost btn-sm" id="downloadClipSrtBtn" href="#">⬇ Clip SRT</a>
+                <span class="export-status" id="exportStatus"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3: AI Score & Transcript -->
+          <div class="panel inspector-panel">
+            <div class="inspector-tabs">
+              <button class="itab active" data-itab="insights">✨ AI Insights</button>
+              <button class="itab" data-itab="transcript">📝 Transcript</button>
+            </div>
+
+            <!-- AI Insights Tab -->
+            <div class="itab-panel active" id="itab-insights">
+              <div class="score-hero">
+                <div class="score-circle" id="inspScore">92</div>
+                <div>
+                  <div class="score-label">Virality Score</div>
+                  <input type="text" id="inspTitleInput" class="input input-sm title-edit" />
+                </div>
+              </div>
+
+              <div class="subscores-list" id="inspSubscores"></div>
+
+              <div class="insight-box">
+                <div class="insight-label">Why AI Selected This Clip</div>
+                <p id="inspReason"></p>
+              </div>
+
+              <div class="insight-box">
+                <div class="insight-label">Social Caption & Hashtags</div>
+                <div class="hashtags-wrap" id="inspHashtags"></div>
+                <button class="btn btn-xs btn-ghost" id="copySocialBtn">📋 Copy Title + Hashtags</button>
+              </div>
+
+              <div class="insight-actions">
+                <button class="btn btn-xs btn-danger-ghost" id="deleteClipBtn">🗑 Delete Clip</button>
+              </div>
+            </div>
+
+            <!-- Interactive Transcript Tab -->
+            <div class="itab-panel" id="itab-transcript">
+              <div class="transcript-tools">
+                <input type="text" id="transcriptSearch" class="input input-sm" placeholder="Search transcript..." />
+                <div class="transcript-hint">Click word to jump · Double-click word to fix typo</div>
+              </div>
+              <div class="transcript-range-bar">
+                <button class="btn btn-xs btn-ghost" id="markRangeStartBtn">Set Start @ Playhead</button>
+                <button class="btn btn-xs btn-ghost" id="markRangeEndBtn">Set End @ Playhead</button>
+                <button class="btn btn-xs btn-primary" id="createFromRangeBtn" style="display:none;">+ Create Clip</button>
+              </div>
+              <div class="transcript-words" id="transcriptWords"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙ AI Provider & Studio Settings</h3>
+        <button class="btn btn-xs btn-ghost" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint-text">
+          ClipForge AI works 100% offline out-of-the-box using its built-in <strong>Local Multimodal AI</strong> (audio energy + visual motion + NLP hooks). Optionally connect an LLM for deep semantic clip reasoning.
+        </p>
+        <div class="field">
+          <label>Virality AI Brain</label>
+          <select id="setProvider" class="select">
+            <option value="local">Local Multimodal AI (Offline, Free, Zero Key)</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI API</option>
+            <option value="groq">Groq API (Ultra-Fast Llama)</option>
+            <option value="anthropic">Anthropic Claude API</option>
+            <option value="openai_compat">Local Ollama / OpenAI-Compatible</option>
+          </select>
+        </div>
+        <div class="field" id="setKeyRow">
+          <label>API Key</label>
+          <input type="password" id="setApiKey" class="input" placeholder="Paste API key (stored locally in data/settings.json)" />
+        </div>
+        <div class="field" id="setModelRow">
+          <label>Model Name <span class="muted">(optional override)</span></label>
+          <input type="text" id="setModel" class="input" placeholder="e.g. gemini-2.5-flash, gpt-4o-mini, llama3.1" />
+        </div>
+        <div class="field" id="setBaseUrlRow" style="display:none;">
+          <label>Base URL (OpenAI-Compatible)</label>
+          <input type="text" id="setBaseUrl" class="input" placeholder="http://localhost:11434/v1" />
+        </div>
+        <div class="field">
+          <label>Default Whisper Model</label>
+          <select id="setWhisper" class="select">
+            <option value="tiny">tiny</option>
+            <option value="base">base</option>
+            <option value="small">small</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelSettingsBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
